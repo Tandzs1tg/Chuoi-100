@@ -1,1 +1,133 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Streak 100 🔥</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body {
+  min-height:100vh; overflow:hidden; color:#fff5f8;
+  font-family:'Quicksand', sans-serif;
+}
+body {
+  background:
+    radial-gradient(ellipse at 20% 0%, rgba(255,107,157,.18), transparent 55%),
+    radial-gradient(ellipse at 80% 100%, rgba(255,217,61,.12), transparent 55%),
+    linear-gradient(135deg, #2d1225 0%, #4a1942 50%, #1a0d24 100%);
+  display:flex; justify-content:center; align-items:center;
+}
 
+.page {
+  position:absolute; width:100%; min-height:100vh;
+  display:none; justify-content:center; align-items:center; padding:20px;
+  animation:fadeIn .6s ease;
+}
+.page.active { display:flex; }
+@keyframes fadeIn { from{opacity:0; transform:scale(.95)} to{opacity:1; transform:scale(1)} }
+
+.card {
+  background:rgba(255,255,255,.07); backdrop-filter:blur(20px);
+  border:1px solid rgba(255,192,203,.25); border-radius:24px;
+  padding:36px 28px; max-width:520px; width:100%; text-align:center;
+  box-shadow:0 20px 60px rgba(0,0,0,.5), inset 0 0 30px rgba(255,107,157,.08);
+  animation:float 4s ease-in-out infinite;
+  max-height:94vh; overflow-y:auto;
+}
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+
+h1 {
+  font-family:'Playfair Display', serif;
+  font-size:1.6rem; margin-bottom:18px; font-weight:700;
+  background:linear-gradient(90deg,#ff6b9d,#ffd93d);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+h2 { font-size:1.25rem; margin-bottom:20px; font-weight:600; color:#ffd6e0; }
+
+input {
+  width:100%; padding:15px; border-radius:12px;
+  border:2px solid rgba(255,192,203,.3);
+  background:rgba(255,255,255,.08); color:#fff5f8;
+  font-size:1.05rem; outline:none; text-align:center;
+  margin-bottom:15px; transition:.3s;
+  font-family:'Quicksand', sans-serif; font-weight:500;
+}
+input:focus { border-color:#ff6b9d; box-shadow:0 0 20px rgba(255,107,157,.4); }
+input::placeholder { color:rgba(255,245,248,.4); }
+
+button {
+  padding:15px 40px; border:none; border-radius:50px;
+  background:linear-gradient(90deg,#ff6b9d,#e8b4b8);
+  color:#fff; font-weight:700; font-size:1rem; cursor:pointer;
+  transition:.3s; box-shadow:0 10px 30px rgba(255,107,157,.35);
+  font-family:'Quicksand', sans-serif;
+}
+button:hover { transform:translateY(-3px); box-shadow:0 15px 40px rgba(255,107,157,.55); }
+button:active { transform:translateY(0); }
+
+.error { color:#ff6b9d; margin-top:12px; font-weight:600; min-height:20px; font-size:.95rem; }
+.error.shake { animation:shake .5s; }
+@keyframes shake {
+  0%,100%{transform:translateX(0)} 25%{transform:translateX(-10px)} 75%{transform:translateX(10px)}
+}
+
+/* Ảnh mèo khóc khi trả lời sai */
+.sad-box {
+  display:none;
+  margin:14px auto 0;
+  width:125px; height:125px;
+  background:#fff;
+  border-radius:24px;
+  padding:8px;
+  box-shadow:0 10px 25px rgba(255,107,157,.45), 0 0 0 3px #ffb6c1;
+  transform-origin:center bottom;
+}
+.sad-box.show {
+  display:block;
+  animation:sadPop .5s cubic-bezier(.34,1.56,.64,1), sadWobble .7s ease-in-out .4s;
+}
+.sad-box img {
+  width:100%; height:100%; object-fit:contain; border-radius:16px; display:block;
+}
+@keyframes sadPop {
+  0% { opacity:0; transform:scale(.3) rotate(-12deg); }
+  100% { opacity:1; transform:scale(1) rotate(0); }
+}
+@keyframes sadWobble {
+  0%,100% { transform:rotate(0deg); }
+  25% { transform:rotate(-6deg) translateY(-4px); }
+  50% { transform:rotate(6deg) translateY(2px); }
+  75% { transform:rotate(-4deg); }
+}
+
+.options { display:flex; flex-direction:column; gap:11px; }
+.option {
+  padding:16px; border-radius:15px;
+  border:2px solid rgba(255,192,203,.3);
+  background:rgba(255,255,255,.07); color:#fff5f8;
+  font-size:1.05rem; cursor:pointer; transition:.3s;
+  text-align:left; font-weight:600;
+  font-family:'Quicksand', sans-serif;
+}
+.option:hover { background:rgba(255,107,157,.25); border-color:#ff6b9d; transform:translateX(5px); }
+.option.correct { background:rgba(46,213,115,.4); border-color:#2ed573; }
+.option.wrong { background:rgba(255,71,87,.4); border-color:#ff4757; animation:shake .5s; }
+
+/* ================= TRANG 3 - NỀN ẢNH + ĐỐM LỬA ================= */
+
+.page#page3 {
+  background:
+    linear-gradient(180deg, rgba(20,8,20,.55) 0%, rgba(30,10,25,.45) 50%, rgba(15,5,15,.65) 100%),
+    url('anh.jpg') center/cover no-repeat;
+  background-attachment: fixed;
+}
+
+.congrats-card {
+  position:relative; z-index:5; padding:50px 40px 45px; max-width:560px; text-align:center;
+  background:linear-gradient(160deg, rgba(45,15,35,.55), rgba(25,10,25,.45));
+  border-radius:28px;
+  
