@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Streak 100 💕</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body {
+    width:100%; min-height:100%;
+    overflow-x:hidden; overflow-y:auto;
+    font-family:'Quicksand', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    color:#fff5f8;
+    background:
+      radial-gradient(ellipse at 20% 0%, rgba(255,107,157,.18), transparent 55%),
+      radial-gradient(ellipse at 80% 100%, rgba(255,217,61,.12), transparent 55%),
+      linear-gradient(135deg, #2d1225 0%, #4a1942 50%, #1a0d24 100%);
+  }
+
+  .page {
+    position:fixed; inset:0;
+    display:none;
+    justify-content:center; align-items:center;
+    padding:20px;
+    overflow-y:auto; -webkit-overflow-scrolling:touch;
+  }
+  .page.active { display:flex; }
+
+  /* Card dùng nền RGBA đặc thay vì backdrop-filter -> tránh lỗi GPU */
+  .card {
+    background:rgba(45, 18, 40, 0.92);
+    border:1.5px solid rgba(255, 182, 193, 0.45);
+    border-radius:24px;
+    padding:36px 28px;
+    max-width:480px; width:100%;
+    text-align:center;
+    box-shadow:0 20px 60px rgba(0,0,0,.55), inset 0 0 30px rgba(255,107,157,.08);
+    margin:auto;
+  }
+
+  h1 {
+    font-family:'Playfair Display', serif;
+    font-size:1.55rem; margin-bottom:18px; font-weight:700;
+    color:#ff9eb8; /* fallback */
+    background:linear-gradient(90deg,#ff6b9d,#ffd93d);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    background-clip:text;
+    text-shadow:0 0 12px rgba(255,107,157,.4);
+  }
+  h2 { font-size:1.22rem; margin-bottom:20px; font-weight:600; color:#ffd6e0; }
+
+  input {
+    width:100%; padding:15px; border-radius:12px;
+    border:2px solid rgba(255,192,203,.3);
+    background:rgba(255,255,255,.08); color:#fff5f8;
+    font-size:1.05rem; outline:none; text-align:center;
+    margin-bottom:15px; font-weight:500;
+  }
+  input::placeholder { color:rgba(255,245,248,.4); }
+  input:focus { border-color:#ff6b9d; box-shadow:0 0 18px rgba(255,107,157,.4); }
+
+  .btn-main {
+    padding:15px 40px; border:none; border-radius:50px;
+    background:linear-gradient(90deg,#ff6b9d,#e8b4b8);
+    color:#fff; font-weight:700; font-size:1rem; cursor:pointer;
+    box-shadow:0 10px 30px rgba(255,107,157,.35);
+    width:100%;
+  }
+  .btn-main:active { transform:scale(.97); }
+
+  .error { color:#ff9eb8; margin-top:12px; font-weight:700; min-height:22px; font-size:.95rem; }
+  .error.shake { animation:shake .5s; }
+  @keyframes shake {
+    0%,100%{transform:translateX(0)} 25%{transform:translateX(-10px)} 75%{transform:translateX(10px)}
+  }
+
+  /* Mèo khóc */
+  .sad-box {
+    display:none;
+    margin:14px auto 0;
+    width:120px; height:120px;
+    background:#fff;
+    border-radius:22px;
+    padding:8px;
+    box-shadow:0 8px 20px rgba(255,107,157,.45);
+    border:3px solid #ffb6c1;
+  }
+  .sad-box.show { display:block; animation:pop .45s ease; }
+  .sad-box img { width:100%; height:100%; object-fit:contain; display:block; border-radius:14px; }
+  .sad-fallback { display:none; font-size:3.8rem; line-height:104px; text-align:center; }
+  @keyframes pop { 0%{opacity:0; transform:scale(.4)} 100%{opacity:1; transform:scale(1)} }
+
+  .options { display:flex; flex-direction:column; gap:11px; }
+  .option {
+    padding:16px; border-radius:15px;
+    border:2px solid rgba(255,192,203,.3);
+    background:rgba(255,255,255,.07); color:#fff5f8;
+    font-size:1.05rem; cursor:pointer; text-align:left; font-weight:600;
+    width:100%;
+  }
+  .option:active { transform:scale(.98); }
+  .option.correct { background:rgba(46,213,115,.4); border-color:#2ed573; }
+  .option.wrong { background:rgba(255,71,87,.4); border-color:#ff4757; animation:shake .5s; }
+
+  /* ===== TRANG 3 ===== */
+  #page3 { background:#1a0d24; }
+  .bg-photo {
+    position:fixed; inset:0; z-index:0;
+    background:url('anh.jpg') center / cover no-repeat;
+    background-color:#2d1225;
+  }
+  .bg-overlay {
+    position:fixed; inset:0; z-index:1;
+    background:linear-gradient(180deg,
+      rgba(20,8,20,.55) 0%,
+      rgba(30,10,25,.45) 50%,
+      rgba(15,5,15,.7) 100%);
+    pointer-events:none;
+  }
+  .embers-container {
+    position:fixed; inset:0; z-index:2;
+    overflow:hidden; pointer-events:none;
+  }
+  .ember {
+    position:absolute; bottom:-12px; border-radius:50%;
+    background:radial-gradient(circle at 35% 35%, #fff8d6, #ffd93d 40%, #ff7b2e 75%, #ff3d2e);
+    box-shadow:0 0 10px #ffae00, 0 0 18px #ff6b3d;
+    opacity:0; animation:rise linear forwards;
+  }
+  @keyframes rise {
+    0% { transform:translateY(0) translateX(0) scale(.6); opacity:0; }
+    12% { opacity:1; }
+    85% { opacity:.9; }
+    100% { transform:translateY(-105vh) translateX(var(--drift, 0px)) scale(.4); opacity:0; }
+  }
+  .spark {
+    position:absolute; width:4px; height:4px; border-radius:50%;
+    background:#ffe066;
+    box-shadow:0 0 8px #ffae00, 0 0 14px #ff6b3d;
+    opacity:0; animation:sparkUp 2.4s ease-out forwards;
+  }
+  @keyframes sparkUp {
+    0% { transform:translateY(0) scale(0); opacity:0; }
+    30% { opacity:1; transform:translateY(-25px) scale(1); }
+    100% { transform:translateY(-90px) scale(0); opacity:0; }
+  }
+
+  .congrats-card {
+    position:relative; z-index:5;
+    max-width:520px; width:100%;
+    padding:40px 28px 36px;
+    text-align:center;
+    background:rgba(35,12,28,.86);
+    border-radius:26px;
+    border:1.5px solid rgba(255,175,110,.55);
+    box-shadow:0 20px 60px rgba(0,0,0,.65), 0 0 45px rgba(255,120,60,.25);
+    margin:auto;
+    animation:cardIn .9s ease both;
+  }
+  @keyframes cardIn {
+    0% { opacity:0; transform:translateY(30px) scale(.95); }
+    100% { opacity:1; transform:translateY(0) scale(1); }
+  }
+
+  .congrats-title {
+    font-family:'Playfair Display', serif;
+    font-size:1.9rem; font-weight:900;
+    color:#ff9eb8; /* fallback */
+    letter-spacing:1px; margin-bottom:6px;
+    background:linear-gradient(90deg,#ffb347,#ff6b9d,#ffd93d);
+    background-size:200% auto;
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    background-clip:text;
+    animation:gradientMove 4s linear infinite;
+    text-shadow:0 0 16px rgba(255,107,157,.6);
+  }
+  @keyframes gradientMove {
+    0% { background-position:0% center; }
+    100% { background-position:200% center; }
+  }
+
+  .flame-wrap {
+    position:relative; display:inline-block;
+    margin:18px 0 16px; padding:12px 26px;
+    border-radius:18px;
+    background:radial-gradient(circle at 50% 60%,
+      rgba(255,170,50,.35), rgba(255,80,40,.08) 70%, transparent);
+  }
+  .streak-badge {
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    font-family:'Playfair Display', serif;
+    font-size:3rem; font-weight:900; line-height:1; letter-spacing:2px;
+    color:#ffd93d; /* fallback */
+    background:linear-gradient(180deg,
+      #fff5b8 0%, #ffd93d 25%, #ff9f1c 50%, #ff6b3d 75%, #ff3d7f 100%);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    background-clip:text;
+    text-shadow:0 0 12px #ff9f1c, 0 0 24px #ff6b3d;
+    animation:flicker 1.5s ease-in-out infinite;
+  }
+  @keyframes flicker {
+    0%,100% { transform:scale(1); }
+    50% { transform:scale(1.04); }
+  }
+  .flame-icon {
+    font-size:2.4rem; display:inline-block;
+    animation:bounce 1.2s ease-in-out infinite;
+  }
+  @keyframes bounce {
+    0%,100% { transform:translateY(0) rotate(-4deg); }
+    50% { transform:translateY(-5px) rotate(4deg); }
+  }
+
+  .congrats-text {
+    font-size:1.02rem; line-height:1.9; margin:14px 0 18px;
+    color:#fff5f8; text-shadow:0 2px 8px rgba(0,0,0,.8);
+  }
+  .congrats-text .line {
+    display:block; opacity:0; transform:translateY(10px);
+    animation:lineIn .8s ease forwards;
+  }
+  .congrats-text .line:nth-child(1) { animation-delay:.4s; }
+  .congrats-text .line:nth-child(2) { animation-delay:1s; }
+  .congrats-text .line:nth-child(3) { animation-delay:1.6s; }
+  @keyframes lineIn { to { opacity:1; transform:translateY(0); } }
+
+  .heart-emoji {
+    font-size:2.3rem; display:inline-block;
+    animation:beat 1.6s ease-in-out infinite;
+  }
+  @keyframes beat {
+    0%,100% { transform:scale(1); }
+    20% { transform:scale(1.15); }
+    40% { transform:scale(1); }
+    60% { transform:scale(1.12); }
+  }
+
+  .music-btn {
+    position:fixed; top:14px; right:14px;
+    width:48px; height:48px; border-radius:50%;
+    background:rgba(255,107,157,.9); border:2px solid #fff;
+    color:#fff; font-size:1.25rem; cursor:pointer; z-index:999;
+    display:flex; align-items:center; justify-content:center;
+    padding:0; box-shadow:0 4px 15px rgba(0,0,0,.4);
+  }
+
+  @media (max-width:420px) {
+    .streak-badge { font-size:2.3rem; }
+    .flame-icon { font-size:1.9rem; }
+    .congrats-title { font-size:1.55rem; }
+    .card { padding:28px 18px; }
+    .congrats-card { padding:32px 18px; }
+  }
+</style>
+</head>
+<body>
+
+<button class="music-btn" id="musicBtn" onclick="toggleMusic()" title="Bật/tắt nhạc">🎵</button>
+
+<audio id="bgMusic" loop preload="auto">
+  <source src="chuoi100.mp3" type="audio/mpeg">
+</audio>
+
+<!-- TRANG 1 -->
+<div class="page active" id="page1">
+  <div class="card">
+    <h1>🌙 Câu hỏi số 1 🌙</h1>
+    <h2>Ngày sinh của Tân là ngày mấy?</h2>
+    <input type="text" id="answer1" placeholder="Nhập ngày sinh" autocomplete="off" oninput="hideSad('sad1')">
+    <button class="btn-main" onclick="checkAnswer1()">Trả lời 💕</button>
+    <div class="error" id="error1"></div>
+    <div class="sad-box" id="sad1">
+      <img src="sad.png" alt="Mèo khóc" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+      <div class="sad-fallback">😿</div>
+    </div>
+  </div>
+</div>
+
+<!-- TRANG 2 -->
+<div class="page" id="page2">
+  <div class="card">
+    <h1>💖 Câu hỏi số 2 💖</h1>
+    <h2>Tân thích gì nhất?</h2>
+    <div class="options">
+      <button class="option" onclick="checkAnswer2(this,'A')">A. You 💕</button>
+      <button class="option" onclick="checkAnswer2(this,'B')">B. Bạn 💕</button>
+      <button class="option" onclick="checkAnswer2(this,'C')">C. Ý 💕</button>
+      <button class="option" onclick="checkAnswer2(this,'D')">D. ... 💕</button>
+    </div>
+    <div class="error" id="error2"></div>
+    <div class="sad-box" id="sad2">
+      <img src="sad.png" alt="Mèo khóc" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+      <div class="sad-fallback">😿</div>
+    </div>
+  </div>
+</div>
+
+<!-- TRANG 3 -->
+<div class="page" id="page3">
+  <div class="bg-photo"></div>
+  <div class="bg-overlay"></div>
+  <div class="embers-container" id="embersContainer"></div>
+
+  <div class="congrats-card">
+    <div class="heart-emoji">💕</div>
+    <h1 class="congrats-title">Chúc Mừng</h1>
+
+    <div class="flame-wrap">
+      <div class="streak-badge">
+        <span class="flame-icon">🔥</span>
+        <span>STREAK 100</span>
+        <span class="flame-icon">🔥</span>
+      </div>
+    </div>
+
+    <p class="congrats-text">
+      <span class="line">🎉 Chúc mừng streak 100 của 2 chúng ta! 🎉</span>
+      <span class="line">Cảm ơn em vì đã luôn ở đây 💕</span>
+      <span class="line">Mình sẽ còn nhiều streak nữa nhé! 💖</span>
+    </p>
+    <div class="heart-emoji">💖</div>
+  </div>
+</div>
+
+<script>
+  /* ===== NHẠC ===== */
+  let musicStarted = false;
+  function startMusic() {
+    if (musicStarted) return;
+    const m = document.getElementById('bgMusic');
+    if (!m) return;
+    m.volume = 0.45;
+    m.play().catch(function(){});
+    musicStarted = true;
+  }
+  function toggleMusic() {
+    const m = document.getElementById('bgMusic');
+    if (!m) return;
+    if (m.paused) { m.play().catch(function(){}); musicStarted = true; }
+    else m.pause();
+  }
+
+  /* ===== TING ===== */
+  let audioCtx = null;
+  function initAudio() {
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    } catch(e) {}
+  }
+  function playTing(freq, duration, volume) {
+    try {
+      initAudio();
+      if (!audioCtx) return;
+      freq = freq || 1200; duration = duration || 0.9; volume = volume || 0.14;
+      const now = audioCtx.currentTime;
+
+      const o1 = audioCtx.createOscillator();
+      const g1 = audioCtx.createGain();
+      o1.type = 'sine'; o1.frequency.value = freq;
+      g1.gain.setValueAtTime(0, now);
+      g1.gain.linearRampToValueAtTime(volume, now + 0.005);
+      g1.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      o1.connect(g1); g1.connect(audioCtx.destination);
+      o1.start(now); o1.stop(now + duration);
+
+      const o2 = audioCtx.createOscillator();
+      const g2 = audioCtx.createGain();
+      o2.type = 'sine'; o2.frequency.value = freq * 2.5;
+      g2.gain.setValueAtTime(0, now);
+      g2.gain.linearRampToValueAtTime(volume * 0.25, now + 0.005);
+      g2.gain.exponentialRampToValueAtTime(0.001, now + duration * 0.5);
+      o2.connect(g2); g2.connect(audioCtx.destination);
+      o2.start(now); o2.stop(now + duration * 0.5);
+    } catch(e) {}
+  }
+
+  /* ===== MÈO KHÓC ===== */
+  function showSad(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.remove('show');
+    void el.offsetWidth;
+    el.classList.add('show');
+  }
+  function hideSad(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('show');
+  }
+
+  /* ===== CHUYỂN TRANG ===== */
+  function showPage(id) {
+    document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+    const target = document.getElementById(id);
+    if (target) target.classList.add('active');
+    startMusic();
+    if (id === 'page3') startFinale();
+  }
+
+  /* ===== CÂU 1 ===== */
+  function checkAnswer1() {
+    const raw = document.getElementById('answer1').value.trim();
+    const err = document.getElementById('error1');
+    const normalized = raw.replace(/\s+/g,'').toLowerCase();
+    const correctList = ['21/9','21-9','21.9','21/09','21-09','21.09','2109'];
+
+    if (correctList.indexOf(normalized) !== -1) {
+      err.textContent = '';
+      hideSad('sad1');
+      playTing(1000, 0.8, 0.12);
+      setTimeout(function(){ showPage('page2'); }, 350);
+    } else {
+      err.textContent = '❌ Sai rồi bạn ơi! Thử lại nhé 💔';
+      err.classList.remove('shake'); void err.offsetWidth; err.classList.add('shake');
+      showSad('sad1');
+    }
+  }
+  document.getElementById('answer1').addEventListener('keypress', function(e){
+    if (e.key === 'Enter') checkAnswer1();
+  });
+
+  /* ===== CÂU 2 ===== */
+  function checkAnswer2(btn, choice) {
+    const err = document.getElementById('error2');
+    if (choice === 'C') {
+      btn.classList.add('correct');
+      err.textContent = '';
+      hideSad('sad2');
+      playTing(1100, 0.9, 0.12);
+      setTimeout(function(){ showPage('page3'); }, 650);
+    } else {
+      btn.classList.add('wrong');
+      err.textContent = '❌ Sai rồi! Chọn lại đi 💔';
+      err.classList.remove('shake'); void err.offsetWidth; err.classList.add('shake');
+      showSad('sad2');
+      setTimeout(function(){ btn.classList.remove('wrong'); }, 800);
+    }
+  }
+
+  /* ===== TRANG 3 ===== */
+  let finaleStarted = false;
+  function startFinale() {
+    if (finaleStarted) return;
+    finaleStarted = true;
+    initAudio();
+
+    setTimeout(function(){ playTing(1400, 1.1, 0.14); }, 400);
+    setTimeout(function(){ playTing(1200, 1.0, 0.12); }, 1000);
+    setTimeout(function(){ playTing(1300, 1.0, 0.12); }, 1600);
+    setTimeout(function(){ playTing(1500, 1.0, 0.12); }, 2200);
+    setTimeout(function(){ playTing(1600, 1.3, 0.15); }, 2800);
+
+    setTimeout(function(){
+      for (let i = 0; i < 8; i++) setTimeout(spawnEmber, i * 110);
+      setInterval(spawnEmber, 230);
+      setInterval(spawnSpark, 170);
+    }, 250);
+  }
+
+  function spawnEmber() {
+    const p3 = document.getElementById('page3');
+    if (!p3 || !p3.classList.contains('active')) return;
+    const container = document.getElementById('embersContainer');
+    if (!container) return;
+
+    const el = document.createElement('div');
+    el.className = 'ember';
+    const size = Math.random() * 8 + 5;
+    el.style.width = size + 'px';
+    el.style.height = size + 'px';
+    el.style.left = Math.random() * 100 + '%';
+    el.style.setProperty('--drift', (Math.random() * 140 - 70) + 'px');
+    el.style.animationDuration = (Math.random() * 3 + 4.5) + 's';
+    container.appendChild(el);
+    setTimeout(function(){ if (el.parentNode) el.parentNode.removeChild(el); }, 8500);
+  }
+
+  function spawnSpark() {
+    const p3 = document.getElementById('page3');
+    if (!p3 || !p3.classList.contains('active')) return;
+    const container = document.getElementById('embersContainer');
+    if (!container) return;
+
+    const el = document.createElement('div');
+    el.className = 'spark';
+    el.style.left = Math.random() * 100 + '%';
+    el.style.bottom = (Math.random() * 35) + '%';
+    el.style.animationDuration = (Math.random() * 1.2 + 2) + 's';
+    container.appendChild(el);
+    setTimeout(function(){ if (el.parentNode) el.parentNode.removeChild(el); }, 3800);
+  }
+
+  document.addEventListener('click', function(){ startMusic(); initAudio(); }, { once:true });
+  document.addEventListener('touchstart', function(){ startMusic(); initAudio(); }, { once:true });
+</script>
+</body>
+</html>
